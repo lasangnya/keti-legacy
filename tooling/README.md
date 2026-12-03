@@ -4,8 +4,14 @@ Firebase-side tooling for the study prototype.
 
 ## Firestore rules tests (Emulator Suite)
 
-Validates every branch of `../firestore.rules` (participant vs admin access,
-activeDay gate, session/event field whitelists, catch-all).
+Two suites, run one after the other:
+
+- `rules_tests/closed.rules.test.js` checks the deployed `../firestore.rules`
+  (study closed): nobody without the `admin` claim can read or write any path,
+  and the researcher account still can.
+- `rules_tests/study.rules.test.js` checks `../firestore.study.rules`, the set
+  used while the study ran: participant vs admin access, activeDay gate,
+  session/event field whitelists, catch-all.
 
 Requirements: Java **21+** (firebase-tools emulators refuse older JDKs) and
 `npm install` once.
@@ -26,7 +32,8 @@ emulators start and stop around the suite automatically.
 
 - Create the Firestore database `(default)`, e.g.
   `firebase firestore:databases:create "(default)" --location europe-west3`.
-- Deploy the rules: `firebase deploy --only firestore:rules`.
+- Deploy the rules: `firebase deploy --only firestore:rules` (deploys the
+  closed, admin-only `firestore.rules`).
 - Enable the Anonymous sign-in provider in the Firebase console
   (Authentication → Sign-in method → Anonymous → Enable). The CLI cannot
   toggle auth providers.

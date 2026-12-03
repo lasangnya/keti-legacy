@@ -1,79 +1,22 @@
 rules_version = '2';
 
-// keti study prototype — Firestore security rules (plan §8).
-// MUST be validated with the Emulator Suite suite in tooling/rules_tests
-// before any real participant session.
+// keti — Firestore security rules (DEPLOYED). The study is closed.
 //
-// Model:
-//  - Participant app: NO authentication. May read config/participant docs
-//    and write sessions/events, constrained by shape and transition rules.
-//  - Admin: email account with custom claim {admin: true}; owns config,
-//    participants, schedules and the activeDay gate.
+// Only the researcher account (custom claim {admin: true}) can read or write.
+// The data stays in place; the researcher console and the tooling scripts
+// (which use a service account and bypass rules) keep working. The
+// participant app no longer has access.
 //
-// Why the participant app is unauthenticated: it ships as an ad-hoc signed
-// macOS build (see README "Packaging / distribution"), and Firebase Auth on
-// macOS needs the data-protection keychain, which requires a provisioning
-// profile. Anonymous sign-in therefore cannot succeed, so requiring a
-// principal would deny every participant read and write. `get()` below still
-// reads the admin-owned activeDay, so the day gate stays server-enforced.
-//
-// The project id is the only remaining boundary. This is a deliberate,
-// documented trade-off for a small closed study — treat the participant data
-// as readable by anyone who knows the project id.
+// The rules used while the study was running are kept for reference in
+// firestore.study.rules. They let anyone who knew the project id read the
+// participant data, which is why they must not be deployed again for a
+// closed study. To run a new study, point firebase.json at a reviewed copy.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function signedIn() { return request.auth != null; }
-    // token.get() avoids "Property admin is undefined" errors for tokens
-    // without the claim (anonymous participant sessions).
-    function isAdmin()  { return signedIn() && request.auth.token.get('admin', false) == true; }
-
-    match /config/study {
-      allow read: if true;
-      allow write: if isAdmin();
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.get('admin', false) == true;
     }
-
-    match /links/{doc} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /participants/{pid} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();   // styleOrder, activeDay: admin-owned
-
-      match /schedules/{dayId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
-
-      match /studySessions/{dayId} {
-        allow read: if true;
-        // A participant app may start only the currently active day, once.
-        allow create: if (dayId == 'day1' || dayId == 'day2')
-          && request.resource.data.dayNumber ==
-               get(/databases/$(database)/documents/participants/$(pid)).data.activeDay
-          && request.resource.data.status != 'voided';
-        allow update: if isAdmin() || (request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['status','completedAt','resumedCount',
-                         'participantExitRequestedAt']));
-        allow delete: if isAdmin();
-
-        match /reminderEvents/{eventId} {
-          allow read: if true;
-          allow create: if true;
-          allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-                 ['reminderShownAt','reminderShownAtLocal','reminderHiddenAtLocal',
-                  'deliveryLatenessMs','deliveryStatus','failureReason','suppressionReason',
-                  'usedFallback','cardShownAtLocal','outcome','answeredAt',
-                  'answeredAtLocal','responseLatencyMs','cardResponse','sessionResumed',
-                  'updatedAt']);
-          allow delete: if isAdmin();
-        }
-      }
-    }
-
-    match /{document=**} { allow read, write: if false; }
   }
 }

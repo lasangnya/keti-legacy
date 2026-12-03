@@ -1,10 +1,11 @@
 /**
- * Firestore security rules suite (plan §8 / milestone M3).
+ * Study-time Firestore rules suite (plan §8 / milestone M3).
+ * Tests firestore.study.rules, the rules used while the study ran.
  *
  * Run with:  npm run test:rules   (from the repo root's tooling/ dir,
  * wraps: firebase emulators:exec --only auth,firestore "npm test")
  *
- * Covers every branch of firestore.rules:
+ * Covers every branch of firestore.study.rules:
  *  - participant paths reachable WITHOUT a principal (the shipping app is an
  *    ad-hoc signed macOS build whose Firebase Auth cannot reach the keychain)
  *  - participant paths behave identically for a signed-in non-admin
@@ -33,7 +34,7 @@ const {
   serverTimestamp,
 } = require('firebase/firestore');
 
-const RULES = readFileSync(join(__dirname, '..', '..', 'firestore.rules'), 'utf8');
+const RULES = readFileSync(join(__dirname, '..', '..', 'firestore.study.rules'), 'utf8');
 
 let testEnv;
 

@@ -133,7 +133,15 @@ Then, once, in the Firebase console:
      node set_admin.js researcher@example.com
    ```
 
-4. Deploy the rules: `firebase deploy --only firestore:rules`.
+4. Deploy the rules. There are two sets:
+   - [`firestore.rules`](firestore.rules) is what `firebase deploy --only firestore:rules`
+     deploys. It is the **closed** set: only the researcher account can read or
+     write, and the participant app has no access.
+   - [`firestore.study.rules`](firestore.study.rules) is the set used while the
+     study ran. It lets the unauthenticated participant app reach its paths, which
+     also means **anyone who knows the project ID can read participant data**.
+     To run a study, point `firebase.json` at a reviewed copy of it, and switch
+     back to `firestore.rules` as soon as data collection ends.
 
 ### 2. Run
 
@@ -163,7 +171,7 @@ Other build flags (`APP_ENV`, `KETI_PARTICIPANT_AUTH`) are documented in
 ```sh
 flutter analyze
 flutter test                        # Dart unit and widget tests
-cd tooling && npm run test:rules    # Firestore rules (needs Java 21+)
+cd tooling && npm run test:rules    # both rule sets (needs Java 21+)
 ```
 
 ## Running a study day
