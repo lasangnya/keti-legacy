@@ -11,6 +11,7 @@
   <a href="https://github.com/lasangnya/keti-legacy/actions/workflows/ci.yml"><img src="https://github.com/lasangnya/keti-legacy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey" alt="Platforms: macOS and Windows">
   <img src="https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter" alt="Flutter">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -210,3 +211,9 @@ well.
 - [`tooling/README.md`](tooling/README.md): rules tests and admin scripts
 - [`docs/participant-install.md`](docs/participant-install.md): install guide sent to participants
 - [`docs/participant-tutorial-script.md`](docs/participant-tutorial-script.md): wording of the in-app onboarding
+
+## License
+
+The code is released under the [MIT License](LICENSE). The bundled Geist fonts
+in `assets/fonts/` are by Vercel and are licensed separately under the SIL Open
+Font License 1.1 ([`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)).
