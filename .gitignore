@@ -139,3 +139,10 @@ tooling/node_modules/
 
 # macOS dmg output (tooling/package_macos.sh)
 /dist/
+
+# IDE / local agent tooling — keep out of the public repo
+.idea/
+*.iml
+.vscode/
+.agents/
+skills-lock.json

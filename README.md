@@ -1,202 +1,212 @@
-# keti • කෙටි
+<p align="center">
+  <img src="assets/images/logo.png" alt="keti" width="220">
+</p>
 
-keti is a Flutter-based research prototype that delivers small, calm health reminders across different screen positions and presentation styles — built to study how design affects compliance without disrupting your flow. Keti means "short" in Sinhalese.
+<p align="center">
+  <b>Short, calm health reminders for people who work at a computer.</b><br>
+  A research prototype for macOS and Windows, built with Flutter.
+</p>
 
-The app ships as **two modes in one codebase**, running on **macOS and Windows**:
+<p align="center">
+  <a href="https://github.com/lasangnya/keti-legacy/actions/workflows/ci.yml"><img src="https://github.com/lasangnya/keti-legacy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey" alt="Platforms: macOS and Windows">
+  <img src="https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter" alt="Flutter">
+</p>
 
-- **Participant app** — the study instrument. Silent anonymous sign-in, a participant code entry, and the day protocol (reminders → compliance cards → end-of-day form). All behaviour is recorded to local CSVs and Firestore.
-- **Researcher (admin) console** — password-gated admin backend with three tabs:
-  - **Participants**: create participants, assign style order, activate Day 2.
-  - **Links**: questionnaire links with `{participantId}` / `{day}` placeholders.
-  - **Test Mode**: always-on developer test area — trigger compliance cards, pick reminder style (Ambient / Character) and placement (Cursor Proximate / Dynamic Island / Tray), and fire test reminders immediately.
+<p align="center">
+  <img src="docs/images/reminder-character.gif" alt="Character reminder: Keti the capybara drinking water" height="150">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/reminder-ambient.gif" alt="Ambient reminder: a water drop" height="150">
+</p>
 
-The researcher console is reached either by building with `KETI_ADMIN=true` (dedicated researcher build) or via the **Researcher Access** button pinned bottom-right in the participant app, which opens the console in a second, parallel window.
+---
 
-On Windows the reminder overlays (compliance card, cursor pill, dynamic island, tray pill) are implemented as native Win32 overlay windows in `windows/runner/`.
+keti reminds you to drink water and take short breaks while you work, and records
+how you respond. It was built as the study instrument for a master's thesis in
+Digital Media at the University of Bremen: **Where Should It Live? The Impact of
+Screen Placement and Presentation Style on Health Reminders**.
 
-## Prerequisites
+*Keti* (කෙටි) means "short" in Sinhala.
+
+> **Status:** the study is finished and this repository is kept as a record of
+> the study app ("legacy"). A general-purpose successor is in progress
+> separately.
+
+## The study in one picture
+
+Health reminders are easy to ignore, and an annoying one gets switched off. The
+thesis asks whether it matters **where** a reminder appears and **how** it looks.
+In a field study, 35 people used keti on their own computers during a normal
+workday, and each of them saw all four combinations:
+
+|                     | **Ambient**: a calm coloured shape | **Character**: Keti, an animated capybara |
+|---------------------|:---:|:---:|
+| **Next to the cursor**  | <img src="docs/images/cursor-ambient.png" alt="Ambient water drop next to the cursor" height="120"> | <img src="docs/images/cursor-character.png" alt="Keti drinking next to the cursor" height="120"> |
+| **Under the menu bar**  | <img src="docs/images/tray-ambient.png" alt="Ambient pill under the menu bar" height="120"> | <img src="docs/images/tray-character.png" alt="Keti in a pill under the menu bar" height="120"> |
+
+About 45 seconds after each reminder, a small card asks whether the person did
+it (**Done** / **Not now**, or *Ignored* if it times out). keti logs when each
+reminder appeared, how long it stayed and how people answered. It never records
+screen contents or keystrokes.
+
+<p align="center">
+  <img src="docs/images/legacy-guidelines.png" alt="Onboarding step 1 of 7: Welcome to Keti" width="49%">
+  <img src="docs/images/legacy-prestudy.png" alt="Onboarding step 3 of 7: pre-study questionnaire" width="49%">
+</p>
+<p align="center"><sub>The seven-step onboarding participants go through before the study day starts.</sub></p>
+
+## Features
+
+- **One codebase, two modes.**
+  - **Participant app:** enter a participant code (no account) and follow the day
+    protocol: reminders, then compliance cards, then an end-of-day questionnaire.
+  - **Researcher console:** a password-gated admin view to create participants,
+    assign the order of reminder styles, activate Day 2, manage questionnaire
+    links and fire test reminders.
+- **Reminders above everything.** Overlays appear on top of other apps, including
+  full-screen ones. On macOS they are native Swift windows
+  ([`macos/Runner/`](macos/Runner)); on Windows they are native Win32 windows
+  ([`windows/runner/`](windows/runner)).
+- **Data you can trust.** Every event is written to a local CSV and to Cloud
+  Firestore, and stamped with the app and protocol versions. Node.js scripts
+  export or delete a participant's data.
+- **Locked-down backend.** Firestore security rules separate participants from
+  researchers (`admin` custom claim), and an emulator test suite covers them.
+- **CI.** GitHub Actions runs `flutter analyze` and the Flutter test suite on
+  every push and pull request.
+
+## Tech stack
+
+Flutter · Dart · Riverpod · Firebase Auth · Cloud Firestore · Swift (AppKit) ·
+C++ (Win32) · Node.js · GitHub Actions
+
+## Repository layout
+
+```
+lib/
+  domain/         study protocol, schedules and reminder content (pure Dart)
+  application/    Riverpod state: study flow, reminders, admin
+  core/           services (Firestore, local CSV store, platform channels), theme, config
+  presentation/   pages and widgets: participant flow, admin console, test mode
+macos/Runner/     native macOS overlays (cursor pill, dynamic island, tray pill, compliance card)
+windows/runner/   native Win32 overlays
+assets/           fonts, logo and the reminder animation frames
+test/             unit and widget tests
+tooling/          Firestore rules tests, admin-claim setup, export/delete scripts, macOS packaging
+docs/             participant install guide, onboarding script, README images
+```
+
+## Getting started
+
+### Prerequisites
 
 | | macOS | Windows |
 |---|---|---|
 | Flutter SDK | stable channel (`flutter doctor` clean) | stable channel (`flutter doctor` clean) |
-| Toolchain | Xcode (latest) + CocoaPods | Visual Studio 2022 with the **Desktop development with C++** workload |
-| Firebase | your own Firebase project (see below) | same project — add a Windows app under Project settings → Your apps |
+| Toolchain | Xcode + CocoaPods | Visual Studio 2022 with **Desktop development with C++** |
+| Firebase | your own Firebase project | the same project, with a Windows (web-style) app added |
 
-## Firebase setup (local, required before running)
+### 1. Configure Firebase (local only)
 
-The repo is public, so Firebase config (API keys and project binding) is **not** committed. Set it up locally once:
+Firebase config is **not** committed. Copy the templates and fill them in from
+the Firebase console (Project settings → Your apps):
 
-1. Bind the Firebase CLI to your project: `cp .firebaserc.example .firebaserc` and set `projects.default` to your project id (or run `firebase use --add`). The tooling scripts read the id from here.
-2. Copy the templates and fill in the real values from the Firebase console (Project settings → Your apps):
-   - `lib/firebase_options.dart.example` → `lib/firebase_options.dart` — contains both the `macos` and `windows` option blocks; fill in both (Windows uses the web-style app config: API key, App ID, `authDomain`, `measurementId`).
-   - `macos/Runner/GoogleService-Info.plist.example` → `macos/Runner/GoogleService-Info.plist` (macOS only).
-3. Optionally keep `.env.local` as your reference record of the same values (`cp .env.local.example .env.local`).
+| Template | Copy to |
+|---|---|
+| `.firebaserc.example` | `.firebaserc` (set `projects.default`, or run `firebase use --add`) |
+| `lib/firebase_options.dart.example` | `lib/firebase_options.dart` (fill in both the `macos` and `windows` blocks) |
+| `macos/Runner/GoogleService-Info.plist.example` | `macos/Runner/GoogleService-Info.plist` |
+| `.env.local.example` | `.env.local` (optional: your own record of the values) |
 
-All four target files are gitignored. **Never commit them.**
+All of these targets are gitignored.
 
-### Firebase console (one-time, researcher)
+Then, once, in the Firebase console:
 
-1. Enable **Anonymous** sign-in (Authentication → Sign-in method → Anonymous → Enable) — participants sign in silently.
-2. Create the researcher account (Authentication → Users → Add user, email/password).
-3. Grant the `admin` custom claim (see `tooling/README.md`):
+1. Enable **Anonymous** sign-in (Authentication → Sign-in method).
+2. Add a researcher account (Authentication → Users → Add user, email/password).
+3. Give that account the `admin` claim:
 
    ```sh
+   cd tooling && npm install
    GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json \
-     node tooling/set_admin.js researcher@example.com
+     node set_admin.js researcher@example.com
    ```
 
-4. Deploy the Firestore rules: `firebase deploy --only firestore:rules`.
+4. Deploy the rules: `firebase deploy --only firestore:rules`.
 
-## Installing dependencies
+### 2. Run
 
 ```sh
 flutter pub get
+
+flutter run -d macos          # participant app (or -d windows)
+flutter run -d macos --dart-define=KETI_ADMIN=true   # researcher console
 ```
 
-## Running
+From the participant app you can also open the researcher console with
+**Researcher Access** (top right). It starts a second window, so both run side by
+side against the same project.
 
-### Participant app
-
-| Platform | Command |
-|---|---|
-| macOS | `flutter run -d macos` |
-| Windows | `flutter run -d windows` |
-
-To produce a standalone debug build to copy onto a study machine:
+To develop against the Firebase Emulator Suite instead of a real project:
 
 ```sh
-flutter build macos --debug    # macOS → build/macos/Build/Products/Debug/keti.app
-flutter build windows --debug  # Windows → build/windows/x64/runner/Debug/keti.exe
+firebase emulators:start --only auth,firestore
+flutter run -d macos --dart-define=USE_FIRESTORE_EMULATOR=true
 ```
 
-No further setup is needed on the participant machine — participant codes are created by the researcher via the admin console.
+Other build flags (`APP_ENV`, `KETI_PARTICIPANT_AUTH`) are documented in
+[`lib/core/constants/app_config.dart`](lib/core/constants/app_config.dart).
 
-### Researcher (admin) console
-
-Standalone admin build (dedicated researcher machine):
+### 3. Test
 
 ```sh
-flutter run -d macos --dart-define=KETI_ADMIN=true     # macOS
-flutter run -d windows --dart-define=KETI_ADMIN=true   # Windows
+flutter analyze
+flutter test                        # Dart unit and widget tests
+cd tooling && npm run test:rules    # Firestore rules (needs Java 21+)
 ```
 
-Sign in with the researcher email/password, then:
+## Running a study day
 
-1. Set the questionnaire links on the **Links** tab (Google Forms templates with `{participantId}` and `{day}` placeholders).
-2. Create participants on the **Participants** tab: enter a serial number (1, 2, 3…), confirm the auto-assigned style order (odd → Ambient Day 1, even → Character Day 1), and optionally override before saving.
-
-Alternatively, from the running participant app, tap **Researcher Access** (bottom-right) — a second instance opens in researcher mode, so participant and researcher run in parallel windows sharing the same Firestore project.
-
-### Local development with the Firebase Emulator Suite
-
-```sh
-flutter run -d macos --dart-define=USE_FIRESTORE_EMULATOR=true    # or -d windows
-```
-
-Requires the emulators running (`firebase emulators:start --only auth,firestore`). Other build-time flags live in `lib/core/constants/app_config.dart` (`APP_ENV` = `dev` | `pilot` | `study`).
-
-## Day protocol
-
-1. On the participant machine, launch the app (macOS `keti.app` / Windows `keti.exe`).
-2. The participant enters their code (e.g. `P014`).
-3. They see "Day N" and tap **Start Day N**.
-4. The participant works normally for ~2 hours while reminders appear on screen.
-   - Each reminder is presentational (it can't be dismissed).
-   - After 45 seconds a small card appears at the top-right with a compliance question ("Did you drink some water?" / "Did you take a short break?").
-   - Press **Done** or **Not now**; the card auto-dismisses after 15 seconds (recorded as `Ignored`).
-   - All behaviour is recorded locally and to Firestore under the hood.
-5. When all 8 reminders are finished, the app shows "Day N complete" with a button that opens the end-of-day Google Form.
-6. Before Day 2, the researcher opens the admin console, finds the participant, and taps **Activate Day 2**.
-
-## Withdrawal / data deletion
-
-```sh
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json \
-  node tooling/delete_participant.js P014
-```
-This deletes the participant subtree from Firestore. The participant machine's `keti_data/P014/` folder (CSV copies) must be deleted by the researcher as well.
+1. **Researcher:** set the questionnaire links on the **Links** tab (they support
+   `{participantId}` and `{day}` placeholders). Create participants on the
+   **Participants** tab: odd serial numbers start with Ambient, even ones with
+   Character, and you can override this.
+2. **Participant:** launch keti, enter the code (e.g. `P014`) and tap
+   **Start Day N**, then keep working normally for about two hours.
+3. Eight reminders appear during that time. They can't be dismissed. Each one is
+   followed by the compliance card, which closes itself after 15 seconds.
+4. After the last reminder, keti shows "Day N complete" and opens the end-of-day
+   questionnaire.
+5. **Researcher:** before Day 2, open the participant and tap **Activate Day 2**.
 
 ## Where data lives
 
-| Source | macOS | Windows |
-|---|---|---|
-| Participant app (device CSVs) | `~/Documents/keti_data/{participantCode}/{dayId}/events.csv` | `%USERPROFILE%\Documents\keti_data\{participantCode}\{dayId}\events.csv` |
-| Firestore (authoritative) | `participants/{code}/studySessions/{dayId}/reminderEvents/{eventId}` | same |
-| Admin in-app export | `~/Documents/keti_exports/{code}_events.csv` | `%USERPROFILE%\Documents\keti_exports\{code}_events.csv` |
-| Fallback script export | `node tooling/export.js` → `*.csv` in any directory | same |
+| Source | Location |
+|---|---|
+| Device CSVs | `~/Documents/keti_data/{code}/{dayId}/events.csv` (Windows: `%USERPROFILE%\Documents\…`) |
+| Firestore (authoritative) | `participants/{code}/studySessions/{dayId}/reminderEvents/{eventId}` |
+| Admin in-app export | `~/Documents/keti_exports/{code}_events.csv` |
+| Script export | `node tooling/export.js` |
 
-## Packaging / distribution
+Sandboxed macOS release builds resolve `~/Documents` inside the app container
+(`~/Library/Containers/app.keti.keti/Data/Documents/`).
 
-### macOS — DMG
+**Withdrawal:** `node tooling/delete_participant.js P014` removes a participant's
+Firestore data. Delete the matching `keti_data/P014/` folder on their machine as
+well.
 
-Build a distributable disk image (`.app` + drag-to-Applications layout):
+## Packaging
 
-```sh
-tooling/package_macos.sh
-# → dist/keti-<version>.dmg
-```
+- **macOS:** `tooling/package_macos.sh` builds `dist/keti-<version>.dmg`. Without
+  a Developer ID it signs ad-hoc, and participants clear the quarantine flag
+  once, as described in [`docs/participant-install.md`](docs/participant-install.md).
+  To produce a signed, notarized DMG, set `MACOS_SIGN_IDENTITY` and
+  `MACOS_NOTARY_PROFILE` (see the header of the script).
+- **Windows:** `flutter build windows --release`, then compile
+  [`keti.iss`](keti.iss) with Inno Setup.
 
-Send the `.dmg` to participants. To install: open the DMG, drag **keti** onto
-**Applications**, then launch it from Launchpad.
+## More docs
 
-**No Apple Developer ID — ad-hoc signed (the default).** `package_macos.sh`
-re-signs the build ad-hoc: it strips the team's development provisioning profile
-and signs with `--sign -`. Skipping that step makes the DMG unusable. A plain
-`flutter build macos` embeds a *development* profile which only authorises the
-Macs registered to the team, and on a free personal team expires every 7 days.
-Once it expires macOS refuses to launch the app at all ("Launchd job spawn
-failed", POSIX error 163) — on every machine, including the one that built it.
-
-Ad-hoc signing removes the device list and the expiry, but it does **not**
-satisfy Gatekeeper, so participants clear the download quarantine flag once
-after installing:
-
-1. Open the DMG and drag **keti** to **Applications**.
-2. Open Terminal and run:
-
-   ```sh
-   xattr -dr com.apple.quarantine /Applications/keti.app
-   ```
-
-3. Launch **keti** normally.
-
-If the participant would rather not use Terminal: try to open the app, then go to
-**System Settings → Privacy & Security → Security** and click **Open Anyway**.
-The older right-click → **Open** shortcut was removed in macOS 15, and the
-button only appears for about an hour after a failed launch attempt.
-
-> Transferring the DMG on a **USB stick** and copying it with Finder skips the
-> quarantine flag entirely — no Terminal step needed.
-
-Unsigned is fine for a handful of trusted study machines; keep the DMG private.
-
-**Signed + notarized DMG (recommended when participants install themselves).**
-Requires an Apple Developer Program membership and a *Developer ID Application*
-certificate:
-
-```sh
-# one-time: store notarization credentials in the login keychain
-xcrun notarytool store-credentials "keti-notary" \
-  --apple-id "<you@example.com>" --team-id "HSGB29ANBA" \
-  --password "<app-specific-password>"
-
-MACOS_SIGN_IDENTITY="Developer ID Application: <Your Name> (HSGB29ANBA)" \
-MACOS_NOTARY_PROFILE="keti-notary" \
-tooling/package_macos.sh
-```
-
-A notarized DMG opens with a normal double-click, no warnings.
-
-> Note: the release build is sandboxed (`com.apple.security.app-sandbox`), so
-> the app's Documents directory resolves inside its container
-> (`~/Library/Containers/app.keti.keti/Data/Documents/…`) rather than the real
-> `~/Documents`. Verify where `keti_data/` lands on a packaged build.
-
-### Windows — Inno Setup
-
-Sign `keti.exe` with a code-signing certificate (SmartScreen will otherwise warn
-on unverified publishers). Packaged with Inno Setup into `/installer/`.
-
-## Tooling
-
-Firestore rules tests, admin-claim setup, and data export/delete scripts live in [`tooling/`](tooling/README.md).
+- [`tooling/README.md`](tooling/README.md): rules tests and admin scripts
+- [`docs/participant-install.md`](docs/participant-install.md): install guide sent to participants
+- [`docs/participant-tutorial-script.md`](docs/participant-tutorial-script.md): wording of the in-app onboarding

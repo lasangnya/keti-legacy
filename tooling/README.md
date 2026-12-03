@@ -22,14 +22,14 @@ npm run test:rules
 `test:rules` wraps `firebase emulators:exec --only auth,firestore`, so the
 emulators start and stop around the suite automatically.
 
-## Console setup status
+## One-time Firebase console setup
 
-- Firestore database `(default)` created in **europe-west3** via
+- Create the Firestore database `(default)`, e.g.
   `firebase firestore:databases:create "(default)" --location europe-west3`.
-- `firestore.rules` deployed via `firebase deploy --only firestore:rules`.
-- **Manual step remaining:** enable the Anonymous sign-in provider in the
-  Firebase console (Authentication → Sign-in method → Anonymous → Enable).
-  The CLI cannot toggle auth providers. Needed before any real-device run.
+- Deploy the rules: `firebase deploy --only firestore:rules`.
+- Enable the Anonymous sign-in provider in the Firebase console
+  (Authentication → Sign-in method → Anonymous → Enable). The CLI cannot
+  toggle auth providers.
 
 ### Admin-claim setup (one-time)
 
@@ -41,6 +41,5 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json \
   node tooling/set_admin.js researcher@example.com
 ```
 
-Requires `npm install firebase-admin` (not in `package.json` by default —
-add it or run `npm install firebase-admin` in `tooling/`).
+Run `npm install` in `tooling/` first.
 

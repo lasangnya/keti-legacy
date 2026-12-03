@@ -1,7 +1,5 @@
 ; ── keti Windows installer ──────────────────────────────────────────
-; Save this file as keti.iss in the PROJECT ROOT:
-;   C:\Users\lasan\Desktop\keti\keti\keti.iss
-; Build the app first, then compile this script:
+; Lives in the project root. Build the app first, then compile this script:
 ;   flutter build windows --release
 ;   & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" keti.iss
 
