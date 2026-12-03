@@ -32,7 +32,7 @@ void main() async {
       const Settings(persistenceEnabled: false);
   // Silent anonymous sign-in — participants never see a login screen.
   // Skipped in the distributed build, which reaches Firestore unauthenticated
-  // (see AppConfig.participantAuthEnabled and firestore.rules).
+  // (see AppConfig.participantAuthEnabled and firestore.study.rules).
   if (AppConfig.participantAuthEnabled) {
     try {
       await AuthService().signInAnonymouslyIfNeeded();

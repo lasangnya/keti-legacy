@@ -17,10 +17,10 @@
 #
 #   # one-time: store notarization credentials in the login keychain
 #   xcrun notarytool store-credentials "keti-notary" \
-#     --apple-id "<you@example.com>" --team-id "HSGB29ANBA" \
+#     --apple-id "<you@example.com>" --team-id "<TEAM_ID>" \
 #     --password "<app-specific-password>"
 #
-#   MACOS_SIGN_IDENTITY="Developer ID Application: <Your Name> (HSGB29ANBA)" \
+#   MACOS_SIGN_IDENTITY="Developer ID Application: <Your Name> (<TEAM_ID>)" \
 #   MACOS_NOTARY_PROFILE="keti-notary" \
 #   tooling/package_macos.sh
 #

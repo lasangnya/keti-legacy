@@ -23,7 +23,7 @@ class AppConfig {
   /// Off for the distributed macOS build: it is ad-hoc signed, so Firebase Auth
   /// cannot reach the data-protection keychain (that needs a provisioning
   /// profile) and sign-in always fails. With this off the participant app
-  /// reaches Firestore unauthenticated, and `firestore.rules` allows the
+  /// reaches Firestore unauthenticated, and `firestore.study.rules` allows the
   /// participant paths without a principal. Turn it back on only alongside a
   /// rules set that requires `signedIn()`.
   static const participantAuthEnabled = bool.fromEnvironment(
